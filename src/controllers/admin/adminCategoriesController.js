@@ -66,7 +66,7 @@ export const getCategoryAdmin = async (req, res) => {
 
 export const createCategory = async (req, res) => {
   try {
-    const { name, description, slug: slugInput, isActive } = req.body;
+    const { name, description, slug: slugInput, isActive, tagline, image, imageFileId } = req.body;
     if (!name) {
       return res.status(200).json({ success: false, message: "name is required", data: null });
     }
@@ -79,6 +79,9 @@ export const createCategory = async (req, res) => {
       name: String(name).trim(),
       slug,
       description: description != null ? String(description) : "",
+      tagline: tagline != null ? String(tagline).trim() : "",
+      image: image != null ? String(image).trim() : "",
+      imageFileId: imageFileId != null ? String(imageFileId).trim() : "",
       isActive: isActive !== false,
     });
     return res.status(200).json({ success: true, message: "Category created", data: cat });
@@ -98,9 +101,12 @@ export const updateCategory = async (req, res) => {
       return res.status(200).json({ success: false, message: "Category not found", data: null });
     }
 
-    const { name, description, slug: slugInput, isActive } = req.body;
+    const { name, description, slug: slugInput, isActive, tagline, image, imageFileId } = req.body;
     if (name !== undefined) cat.name = String(name).trim();
     if (description !== undefined) cat.description = String(description);
+    if (tagline !== undefined) cat.tagline = String(tagline).trim();
+    if (image !== undefined) cat.image = String(image).trim();
+    if (imageFileId !== undefined) cat.imageFileId = String(imageFileId).trim();
     if (typeof isActive === "boolean") cat.isActive = isActive;
     if (slugInput !== undefined && String(slugInput).trim()) {
       const next = slugify(slugInput);

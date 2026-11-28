@@ -3,7 +3,7 @@ import Category from "../../models/Category.js";
 export const listPublicCategories = async (_req, res) => {
   try {
     const items = await Category.find({ isActive: true })
-      .select("name slug")
+      .select("name slug description tagline image")
       .sort({ name: 1 })
       .lean();
 

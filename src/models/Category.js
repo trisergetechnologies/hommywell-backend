@@ -23,6 +23,24 @@ const categorySchema = new mongoose.Schema(
       default: ""
     },
 
+    /** Short label on storefront tiles (e.g. "Winter Comfort") */
+    tagline: {
+      type: String,
+      default: "",
+      maxlength: 60,
+    },
+
+    /** Homepage / category card image */
+    image: {
+      type: String,
+      default: "",
+    },
+
+    imageFileId: {
+      type: String,
+      default: "",
+    },
+
     isActive: {
       type: Boolean,
       default: true

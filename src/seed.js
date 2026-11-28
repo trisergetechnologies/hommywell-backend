@@ -40,21 +40,33 @@ const baseCategories = [
     name: "Heaters",
     slug: "heaters",
     description: "Room heaters and radiators for warm winter days",
+    tagline: "Winter Comfort",
+    image:
+      "https://images.unsplash.com/photo-1545259741-2ea3ebf61fa3?w=700&auto=format&fit=crop&q=85",
   },
   {
     name: "Geysers",
     slug: "geysers",
     description: "Instant and storage geysers for hot water at home",
+    tagline: "Hot Water",
+    image:
+      "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=700&auto=format&fit=crop&q=85",
   },
   {
     name: "Bulbs",
     slug: "bulbs",
     description: "LED and emergency bulbs for bright, efficient lighting",
+    tagline: "Home Lighting",
+    image:
+      "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?w=700&auto=format&fit=crop&q=85",
   },
   {
     name: "Fans",
     slug: "fans",
     description: "Ceiling, pedestal, and table fans for everyday airflow",
+    tagline: "Cooling",
+    image:
+      "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=700&auto=format&fit=crop&q=85",
   },
 ];
 
@@ -471,12 +483,13 @@ const seedData = async () => {
       options: normalizeOptionsObject(DEFAULT_PRODUCT_FIELD_OPTIONS),
     });
 
+    // Single-operator shop: admin also holds seller so they can manage catalog.
     const admin = await User.create({
       name: "Platform Admin",
       email: SEED_ADMIN_EMAIL,
       password: DEFAULT_PASSWORD,
       role: "admin",
-      roles: ["admin", "customer"],
+      roles: ["admin", "seller", "customer"],
     });
 
     const seller1 = await User.create({

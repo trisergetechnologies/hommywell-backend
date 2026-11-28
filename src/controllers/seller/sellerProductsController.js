@@ -85,16 +85,25 @@ async function validateCategoryIds(ids) {
   return { ok: true, ids: clean };
 }
 
-const sellerScope = (userId, extra = {}) => ({
-  seller: userId,
-  ...extra,
-});
+const isAdminUser = (req) => {
+  const roles = Array.isArray(req.auth?.roles)
+    ? req.auth.roles
+    : Array.isArray(req.user?.roles)
+      ? req.user.roles
+      : [req.user?.role].filter(Boolean);
+  return roles.includes("admin");
+};
+
+const sellerScope = (req, extra = {}) => {
+  if (isAdminUser(req)) return { ...extra };
+  return { seller: req.user._id, ...extra };
+};
 
 export const listSellerProducts = async (req, res) => {
   try {
     const { page, limit, skip } = parsePagination(req);
     const includeDeleted = req.query.includeDeleted === "true";
-    const filter = sellerScope(req.user._id, includeDeleted ? {} : { isDeleted: { $ne: true } });
+    const filter = sellerScope(req, includeDeleted ? {} : { isDeleted: { $ne: true } });
 
     const [items, total] = await Promise.all([
       Product.find(filter).sort({ updatedAt: -1 }).skip(skip).limit(limit).populate("categories", "name slug"),
@@ -120,7 +129,7 @@ export const getSellerProduct = async (req, res) => {
     if (!mongoose.isValidObjectId(id)) {
       return res.status(200).json({ success: false, message: "Invalid id", data: null });
     }
-    const product = await Product.findOne(sellerScope(req.user._id, { _id: id })).populate(
+    const product = await Product.findOne(sellerScope(req, { _id: id })).populate(
       "categories",
       "name slug"
     );
@@ -256,7 +265,7 @@ export const updateSellerProduct = async (req, res) => {
       return res.status(200).json({ success: false, message: "Invalid id", data: null });
     }
 
-    const product = await Product.findOne(sellerScope(req.user._id, { _id: id, isDeleted: { $ne: true } }));
+    const product = await Product.findOne(sellerScope(req, { _id: id, isDeleted: { $ne: true } }));
     if (!product) {
       return res.status(200).json({ success: false, message: "Product not found", data: null });
     }
@@ -396,7 +405,7 @@ export const softDeleteSellerProduct = async (req, res) => {
       return res.status(200).json({ success: false, message: "Invalid id", data: null });
     }
 
-    const product = await Product.findOne(sellerScope(req.user._id, { _id: id }));
+    const product = await Product.findOne(sellerScope(req, { _id: id }));
     if (!product) {
       return res.status(200).json({ success: false, message: "Product not found", data: null });
     }

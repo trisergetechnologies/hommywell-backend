@@ -1,6 +1,6 @@
 import express from "express";
 import { protect } from "../../middlewares/authMiddleware.js";
-import { authorizeRoles } from "../../middlewares/roleMiddleware.js";
+import { authorizeAnyOfRoles } from "../../middlewares/roleMiddleware.js";
 import {
   createSellerProduct,
   getSellerProduct,
@@ -19,7 +19,8 @@ import { postDeleteFile, postUploadAuth } from "../../controllers/imagekit/image
 
 const router = express.Router();
 
-router.use(protect, authorizeRoles("seller"));
+// Admin may also manage catalog when they hold the seller role (single-operator shops).
+router.use(protect, authorizeAnyOfRoles("seller", "admin"));
 
 router.get("/stats", getSellerStats);
 
